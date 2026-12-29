@@ -1,0 +1,27 @@
+name: Download daily data
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "all | core | sp500 | earnings | macro"
+        default: "all"
+permissions:
+  contents: write
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install yfinance pandas lxml requests
+      - run: python scripts/download.py
+        env: { WHAT: "${{ github.event.inputs.what }}" }
+      - name: Commit data
+        run: |
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git add data
+          git commit -m "data: ${{ github.event.inputs.what }} $(date -u +%F)" || echo "no changes"
+          git push
