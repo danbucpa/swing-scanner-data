@@ -1,27 +1,43 @@
 name: Download daily data
+# Manual run: pick what to download and commit to data/ (research history).
+# Scheduled run (Mon-Fri 21:20 UTC = 3:20 PM CT in winter / 4:20 PM CT in summer, after the 3 PM CT close):
+#   downloads ~600 days of fresh data into the runner (NOT committed), runs the daily scan, commits only results/.
 on:
+  schedule:
+    - cron: "20 21 * * 1-5"
   workflow_dispatch:
     inputs:
       what:
-        description: "all | core | sp500 | earnings | macro"
-        default: "all"
+        description: "daily (scan only) | all | core | sp500 | earnings | macro"
+        default: "daily"
 permissions:
   contents: write
+concurrency:
+  group: data
+  cancel-in-progress: false
 jobs:
-  download:
+  run:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      WHAT: ${{ github.event.inputs.what || 'daily' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install yfinance pandas lxml requests
-      - run: python scripts/download.py
-        env: { WHAT: "${{ github.event.inputs.what }}" }
-      - name: Commit data
+      - name: Download
+        run: python scripts/download.py
+      - name: Daily scan (swing + QQQ)
+        if: env.WHAT == 'daily'
+        run: |
+          python scanner/daily_scan.py
+          python scanner/update_outcomes.py || true
+      - name: Commit
         run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add data
-          git commit -m "data: ${{ github.event.inputs.what }} $(date -u +%F)" || echo "no changes"
+          if [ "$WHAT" = "daily" ]; then git add results; else git add data; fi
+          git commit -m "$WHAT $(date -u +%F)" || echo "no changes"
+          git pull --rebase -q || true
           git push

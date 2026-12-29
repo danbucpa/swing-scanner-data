@@ -5,7 +5,8 @@ import pandas as pd, yfinance as yf, requests
 sys.path.insert(0, os.path.dirname(__file__))
 from universe import SWING, ETFS, INDEXES
 
-START = os.environ.get("START", "2012-01-01")
+WHAT0 = os.environ.get("WHAT", "all") or "daily"
+START = os.environ.get("START") or ((dt.date.today() - dt.timedelta(days=600)).isoformat() if WHAT0 == "daily" else "2012-01-01")
 OUT = "data"
 os.makedirs(f"{OUT}/daily", exist_ok=True)
 os.makedirs(f"{OUT}/earnings", exist_ok=True)
@@ -77,15 +78,15 @@ def save_pages():
             log.append(f"page {name}: {ex}")
 
 if __name__ == "__main__":
-    what = os.environ.get("WHAT", "all")
+    what = WHAT0
     members = []
-    if what in ("all", "sp500"):
+    if what in ("all", "sp500", "daily"):
         try: members = sp500_members()
         except Exception as e: log.append(f"sp500 list: {e}")
     core = sorted(set(SWING + ETFS + INDEXES))
-    if what in ("all", "core"): save_daily(core)
-    if what in ("all", "sp500"): save_daily(sorted(set(members) - set(core)))
-    if what in ("all", "earnings"): save_earnings(SWING)
+    if what in ("all", "core", "daily"): save_daily(core)
+    if what in ("all", "sp500", "daily"): save_daily(sorted(set(members) - set(core)))
+    if what in ("all", "earnings", "daily"): save_earnings(SWING)
     if what in ("all", "macro"):
         save_fred(["DGS2","DGS10","FEDFUNDS","DFF","T10Y2Y","CPIAUCSL","UNRATE","BAMLH0A0HYM2"])
         save_pages()
