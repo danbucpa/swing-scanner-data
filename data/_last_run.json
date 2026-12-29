@@ -1,9 +1,7 @@
 {
- "run_utc": "2026-12-29T16:58:50.141459",
+ "run_utc": "2026-12-29T17:11:08.595819",
  "start": "2012-01-01",
- "what": "core",
- "files_daily": 138,
- "log": [
-  "empty CYBR"
- ]
+ "what": "sp500",
+ "files_daily": 580,
+ "log": []
 }
