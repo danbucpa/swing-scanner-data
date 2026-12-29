@@ -84,7 +84,7 @@ def swing_scan(asof, B, M, SR, SRrank, E):
 
 def md(res):
     q, L = res["qqq"], []
-    L.append(f"**扫描日期：{res['asof']}**（{'有提醒' if res['has_alert'] else '没有提醒'}）")
+    L.append(f"**扫描日期：{res['asof']}**（{'有提醒' if res['has_alert'] else '没有提醒'}；数据生成于 {res['generated_utc']} UTC）")
     if res["triggers"]:
         L.append("\n**波段触发**（突破 + RS 前 20% + 放量 2 倍）：")
         for x in res["triggers"]:
@@ -99,7 +99,10 @@ def md(res):
     if q["leaps_entry_signal"]: qa.append(f"QQQ LEAPS 进场信号（{q['leaps_entry_armed_on']} 跌 1% 后 VXN 回落 10%；只在 3 个 LEAPS 仓位有空位时买，LEAPS 合计不超过账户 10%）")
     if qa: L.append("\n**QQQ：**" + "；".join(qa) + "。")
     L.append(f"\nQQQ 收盘 {q['close']}（{q['day_change']*100:+.1f}%），{'在 200 日线上方' if q['above_sma200'] else '在 200 日线下方'}，VXN {q['vxn']}。")
-    if res["watch"]: L.append("快要突破：" + "、".join(f"{x['ticker']}（差 {x['to_pivot_pct']*100:.1f}%）" for x in res["watch"][:6]) + "。")
+    if res["watch"]:
+        near = [x for x in res["watch"] if x["to_pivot_pct"] >= 0][:6]; over = [x for x in res["watch"] if x["to_pivot_pct"] < 0][:6]
+        if near: L.append("快要突破：" + "、".join(f"{x['ticker']}（离突破位 {x['to_pivot_pct']*100:.1f}%）" for x in near) + "。")
+        if over: L.append("已过突破位但成交量不够 2 倍：" + "、".join(f"{x['ticker']}（量 {x['vol_ratio']} 倍）" for x in over) + "。")
     return "\n".join(L)
 
 def run(asof=None):

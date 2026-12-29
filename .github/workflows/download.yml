@@ -1,10 +1,11 @@
 name: Download daily data
 # Manual run: pick what to download and commit to data/ (research history).
-# Scheduled run (Mon-Fri 21:20 UTC = 3:20 PM CT in winter / 4:20 PM CT in summer, after the 3 PM CT close):
+# Scheduled run: two cron times (20:20 and 21:20 UTC) so it runs ~20 min after the close in both summer and winter;
+#   the run whose New York time is before 4:05 PM exits without doing anything.
 #   downloads ~600 days of fresh data into the runner (NOT committed), runs the daily scan, commits only results/.
 on:
   schedule:
-    - cron: "20 21 * * 1-5"
+    - cron: "20 20,21 * * 1-5"
   workflow_dispatch:
     inputs:
       what:
@@ -22,18 +23,28 @@ jobs:
     env:
       WHAT: ${{ github.event.inputs.what || 'daily' }}
     steps:
+      - name: Skip if the US market has not closed yet (scheduled runs only)
+        id: gate
+        run: |
+          NY=$(TZ=America/New_York date +%H%M)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$NY" -lt 1605 ]; then echo "skip=1" >> $GITHUB_OUTPUT; else echo "skip=0" >> $GITHUB_OUTPUT; fi
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.skip == '0'
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.skip == '0'
         with: { python-version: "3.11" }
       - run: pip install yfinance pandas lxml requests
+        if: steps.gate.outputs.skip == '0'
       - name: Download
+        if: steps.gate.outputs.skip == '0'
         run: python scripts/download.py
       - name: Daily scan (swing + QQQ)
-        if: env.WHAT == 'daily'
+        if: steps.gate.outputs.skip == '0' && env.WHAT == 'daily'
         run: |
           python scanner/daily_scan.py
           python scanner/update_outcomes.py || true
       - name: Commit
+        if: steps.gate.outputs.skip == '0'
         run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
