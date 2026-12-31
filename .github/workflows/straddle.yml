@@ -1,0 +1,48 @@
+name: Straddle scan
+# Long straddle / strangle signals + paper-trade log. Signals only; never places orders.
+# Scheduled: after the US close, Mon-Fri (two cron times cover summer and winter; the early one exits).
+# Manual: Actions -> Straddle scan -> Run workflow (dry_run=1 means test only, nothing is recorded).
+on:
+  schedule:
+    - cron: "35 20,21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = test only (writes latest_dry.*), 0 = record"
+        default: "1"
+permissions:
+  contents: write
+concurrency:
+  group: data
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
+    steps:
+      - name: Skip if the US market has not closed yet (scheduled runs only)
+        id: gate
+        run: |
+          NY=$(TZ=America/New_York date +%H%M)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$NY" -lt 1615 ]; then echo "skip=1" >> $GITHUB_OUTPUT; else echo "skip=0" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.skip == '0'
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.skip == '0'
+        with: { python-version: "3.11" }
+      - run: pip install yfinance pandas
+        if: steps.gate.outputs.skip == '0'
+      - name: Straddle scan
+        if: steps.gate.outputs.skip == '0'
+        run: python scanner/straddle_scan.py
+      - name: Commit
+        if: steps.gate.outputs.skip == '0'
+        run: |
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git add results/straddle
+          git commit -m "straddle $(date -u +%F)" || echo "no changes"
+          git pull --rebase -q || true
+          git push

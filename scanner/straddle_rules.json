@@ -1,0 +1,19 @@
+{
+ "_note": "v1 starting rules for the 2027 forward test. Change only at planned review dates (Apr 1, Jul 1, Oct 1 2027) and write the change in CHANGELOG below.",
+ "paper_sleeve": 100000,
+ "risk_per_trade": 0.01,
+ "max_open": 4,
+ "max_total_risk": 0.04,
+ "strangle_delta": 0.25,
+ "index_tickers": ["QQQ", "SPY"],
+ "universe": ["QQQ", "SPY", "NVDA", "TSLA", "AMD", "AVGO", "MU", "META", "NFLX", "PLTR", "COIN", "MSTR", "HOOD", "SMCI", "ARM", "ALAB", "CRWV", "NBIS", "IONQ", "RGTI", "QBTS", "BE", "SNDK", "APP", "RKLB", "CRWD", "NET", "SNOW", "SHOP", "AFRM", "UPST", "SOFI", "CVNA", "ROKU", "RIVN"],
+ "E": {"name": "财报前 run-up", "kind": "straddle", "enter_days_before": [7, 12], "min_days_expiry_after_earnings": 5,
+       "max_spread_pct": 0.10, "min_open_interest": 300, "max_implied_vs_hist": 1.5, "target": 0.25, "stop": 0.20},
+ "L": {"name": "指数低波动 strangle（试验组）", "tickers": ["QQQ", "SPY"], "kind": "strangle", "dte": 60, "max_vix_vix3m": 0.85,
+       "time_exit_frac": 0.5, "target": 0.50, "stop": 0.60},
+ "C": {"name": "指数便宜波动 straddle（试验组）", "tickers": ["QQQ"], "kind": "straddle", "dte": 90, "max_vol_pct": 0.10,
+       "time_exit_frac": 0.5, "target": 0.50, "stop": 0.40},
+ "K": {"name": "对照组：每月第一天买 QQQ straddle", "tickers": ["QQQ"], "kind": "straddle", "dte": 45, "time_exit_frac": 0.5,
+       "target": 9.99, "stop": 0.99},
+ "CHANGELOG": ["2026-12-31 v1 created"]
+}
