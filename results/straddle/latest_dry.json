@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-31",
+ "dry_run": true,
+ "has_alert": true,
+ "buys": [
+  {
+   "id": "K-QQQ-2026-12-31",
+   "strategy": "K",
+   "ticker": "QQQ",
+   "kind": "straddle",
+   "expiry": "2027-02-19",
+   "call_strike": 660.0,
+   "put_strike": 660.0,
+   "contracts": 1,
+   "entry_date": "2026-12-31",
+   "entry_fill": 43.812,
+   "entry_mid": 43.765,
+   "spot_entry": 662.07,
+   "iv_entry": 0.222,
+   "exit_rule_date": "2027-01-25",
+   "target": 9.99,
+   "stop": 0.99,
+   "last_mid": 43.765,
+   "last_date": "2026-12-31",
+   "note": "\u5bf9\u7167\u7ec4\uff1a\u6bcf\u6708\u7b2c\u4e00\u5929\u4e70 QQQ straddle\uff1b1 \u5f20\u5df2\u8d85\u8fc7 1% \u9884\u7b97"
+  }
+ ],
+ "sells": [],
+ "open_positions": [],
+ "summary": {},
+ "log": []
+}
