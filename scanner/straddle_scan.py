@@ -119,7 +119,17 @@ POS_COLS = ["id", "strategy", "ticker", "kind", "expiry", "call_strike", "put_st
             "last_date", "note"]
 TR_COLS = POS_COLS + ["exit_date", "exit_fill", "exit_reason", "ret", "pnl"]
 
+def market_open_today():
+    try:
+        h = retry(yf.Ticker("SPY").history, period="5d")
+        last = pd.Timestamp(h.index[-1]).tz_localize(None).normalize()
+        return last == TODAY
+    except Exception:
+        return True
+
 def main():
+    if not DRY and not market_open_today():
+        print("No trading today (holiday or weekend data); nothing recorded."); return
     pos = load_csv("positions.csv", POS_COLS); trades = load_csv("trades.csv", TR_COLS)
     ivh = load_csv("iv_history.csv", ["date", "ticker", "spot", "atm_iv_30d", "hv20", "hv252"])
     signals, buys, sells = [], [], []
