@@ -269,6 +269,8 @@ def main():
         ivh.drop_duplicates(["date", "ticker"], keep="last").to_csv(os.path.join(OUT, "iv_history.csv"), index=False)
         sg = load_csv("signals.csv", []); sg = pd.concat([sg, pd.DataFrame(signals)], ignore_index=True)
         sg.to_csv(os.path.join(OUT, "signals.csv"), index=False)
+    else:
+        pd.DataFrame(signals).to_csv(os.path.join(OUT, "signals_dry.csv"), index=False)
     summary = {}
     if len(trades):
         for s, g in trades.groupby("strategy"):
