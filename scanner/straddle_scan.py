@@ -293,7 +293,7 @@ def main():
     if not buys and not sells: L.append("今天没有买入或卖出信号。")
     for b in buys:
         L.append(f"- 买入 {b['ticker']} {b['kind']}（策略 {b['strategy']}）：到期 {b['expiry']}，call {b['call_strike']} / put {b['put_strike']}，"
-                 f"模拟价 ${b['entry_fill']}，{b['contracts']} 张；计划 {b['exit_rule_date']} 前卖出，止盈 +{int(b['target']*100)}%，止损 -{int(b['stop']*100)}%。{b['note']}")
+                 f"模拟价 ${b['entry_fill']}，{b['contracts']} 张；计划 {b['exit_rule_date']} 前卖出" + ("" if b['target'] > 9 else f"，止盈 +{int(b['target']*100)}%，止损 -{int(b['stop']*100)}%") + f"。{b['note']}")
     for s in sells:
         L.append(f"- 卖出 {s['ticker']} {s['kind']}（策略 {s['strategy']}）：{s['exit_reason']}，回报 {s['ret']*100:+.1f}%，盈亏 ${s['pnl']}")
     L += ["", f"持仓 {len(pos)} 个。"]
