@@ -164,15 +164,15 @@ def main():
 
     def open_trade(strat, t, kind, exp, c, p, q, S, exit_date, target, stop, note):
         budget = RULES["risk_per_trade"] * SLEEVE
-        n = int(budget // (q["fill"] * 100))
-        if n < 1: return "1 张都超出单笔预算"
+        n = max(1, int(budget // (q["fill"] * 100)))  # paper: at least 1 contract; judge results by % return
+        over = q["fill"] * 100 > budget
         why = can_open(t, strat)
         if why: return why
         b = dict(id=f"{strat}-{t}-{TODAY.date()}", strategy=strat, ticker=t, kind=kind, expiry=str(exp.date()),
                  call_strike=float(c.strike), put_strike=float(p.strike), contracts=n, entry_date=str(TODAY.date()),
                  entry_fill=round(q["fill"], 3), entry_mid=round(q["mid"], 3), spot_entry=round(S, 2), iv_entry=round(q["iv"], 3),
                  exit_rule_date=str(exit_date.date()), target=target, stop=stop, last_mid=round(q["mid"], 3),
-                 last_date=str(TODAY.date()), note=note)
+                 last_date=str(TODAY.date()), note=note + ("；1 张已超过 1% 预算" if over else ""))
         buys.append(b); return None
 
     for t in RULES["universe"]:
