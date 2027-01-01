@@ -1,0 +1,1 @@
+id,strategy,ticker,kind,expiry,call_strike,put_strike,contracts,entry_date,entry_fill,entry_mid,spot_entry,iv_entry,exit_rule_date,target,stop,last_mid,last_date,note,exit_date,exit_fill,exit_reason,ret,pnl

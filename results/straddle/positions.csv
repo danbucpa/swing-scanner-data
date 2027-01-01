@@ -1,0 +1,2 @@
+id,strategy,ticker,kind,expiry,call_strike,put_strike,contracts,entry_date,entry_fill,entry_mid,spot_entry,iv_entry,exit_rule_date,target,stop,last_mid,last_date,note
+K-QQQ-2026-12-31,K,QQQ,straddle,2027-02-19,350.0,350.0,1,2026-12-31,315.817,314.755,,0.786,2027-01-25,9.99,0.99,314.755,2026-12-31,对照组：每月第一天买 QQQ straddle；1 张已超过 1% 预算
